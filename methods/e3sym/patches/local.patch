@@ -1,0 +1,382 @@
+diff --git a/configs/test.yaml b/configs/test.yaml
+index 1b364c5..abc25d3 100644
+--- a/configs/test.yaml
++++ b/configs/test.yaml
+@@ -21,7 +21,7 @@ seed: 3407
+ # dataset
+ shapenet_root: './dataset/ShapeNetCore.v2/'
+ split_root: './data_split'
+-eval_root: './dataset/test'
++eval_root: './dataset/test/'
+ npoints: 512
+ mvp_root: './dataset'
+ cat: 'all'
+diff --git a/lib/dataset.py b/lib/dataset.py
+index 1175450..b23fe76 100644
+--- a/lib/dataset.py
++++ b/lib/dataset.py
+@@ -10,6 +10,7 @@ from pytorch3d.io import load_obj
+ from pytorch3d.structures.meshes import Meshes
+ import pytorch3d.ops as ops
+ import pytorch3d.transforms as transforms
++import glob
+ 
+ from .util import read_point_cloud
+ 
+@@ -113,7 +114,69 @@ def voxel_downsample(point_cloud, size=0.02, npoints=-1, max_iters=int(1e2)):
+             pts = np.concatenate([pts, pad_pts])
+         return torch.tensor(pts).to(point_cloud.device).type(point_cloud.dtype)
+ 
++class SymmetryDataset(Dataset):
++    def __init__(self, root, split='train', npoints=512):
++        super(SymmetryDataset, self).__init__()
++        self.root = root
++        self.split = split
++        self.npoints = npoints
++
++        self.data_pathes = sorted(glob.glob(root + '/' + split + "/**/*.obj"))
++    
++    def __len__(self):
++        return len(self.data_pathes)
++    
++    def _load_mesh(self, model_path):
++        verts, faces, aux = load_obj(model_path, load_textures=False)
++        return verts, faces.verts_idx
++    
++    def __getitem__(self, index):
++        model_path = self.data_pathes[index]
++        model_id = model_path.split('/')[-1].split('.')[0]
++        verts, faces = self._load_mesh(model_path)
++        mesh = Meshes(verts=[verts], faces=[faces])
++        dense_points = ops.sample_points_from_meshes(mesh, 10000)[0]
++
++        R = transforms.random_rotation()
++        dense_points = dense_points @ R
++        dense_points = dense_points.float()
++
++        points = voxel_downsample(dense_points, npoints=self.npoints)
++        points = points.float()
++
++        return points,model_id
++
++class OutDataset(Dataset):
++    def __init__(self, root, npoints=512):
++        super(OutDataset, self).__init__()
++        self.root = root
++        self.npoints = npoints
+ 
++        self.data_pathes = sorted(glob.glob(root + '/*.obj'))
++
++    def __len__(self):
++        return len(self.data_pathes)
++
++    def _load_mesh(self, model_path):
++        verts, faces, aux = load_obj(model_path, load_textures=False)
++        return verts, faces.verts_idx
++    
++    def __getitem__(self, index):
++        model_path = self.data_pathes[index]
++        model_id = model_path.split('/')[-1].split('.')[0]
++        verts, faces = self._load_mesh(model_path)
++        mesh = Meshes(verts=[verts], faces=[faces])
++        dense_points = ops.sample_points_from_meshes(mesh, 10000)[0]
++
++        R = transforms.random_rotation()
++        dense_points = dense_points @ R
++        dense_points = dense_points.float()
++
++        points = voxel_downsample(dense_points, npoints=self.npoints)
++        points = points.float()
++
++        return points,model_id
++        
+ class ShapeNet(Dataset):
+     def __init__(self, root, data_split, phase="train", cat="all", npoints=512):
+         super(ShapeNet, self).__init__()
+@@ -129,7 +192,8 @@ class ShapeNet(Dataset):
+         else:
+             self.data_pathes = []
+             if self.cat == "all":
+-                for txt in os.listdir(data_split):
++                L = os.listdir(data_split)
++                for txt in L:
+                     if txt.count(self.phase):
+                         with open(osp.join(data_split, txt), "r") as f:
+                             lines = f.readlines()
+@@ -183,6 +247,72 @@ class ShapeNet(Dataset):
+ 
+         return points
+ 
++class ShapeNetEval2(Dataset):
++    def __init__(self, root, root_subsample, npoints):
++        super(ShapeNetEval2, self).__init__()
++
++        self.root = root
++        self.root_subsample = root_subsample
++        self.npoints = npoints
++
++        classes = ['airplane', 'car', 'chair', 'table']
++        self.data_pathes = []
++
++        for c in classes:
++            with open(os.path.join(self.root_subsample, c+'.txt'), 'r') as f:
++                names = f.readlines()
++                names = [x.strip() for x in names]
++                for name in names:
++                    self.data_pathes.append(os.path.join(self.root, c, name + '.obj'))
++        print(self.data_pathes)
++        self.sample()
++    
++    def __len__(self):
++        return len(self.data_pathes)
++
++    def _load_mesh(self, model_path):
++        verts, faces, aux = load_obj(model_path, load_textures=False)
++        return verts, faces.verts_idx
++
++    def sample(self):
++        for index in progressbar.progressbar(range(len(self.data_pathes))):
++            model_path = self.data_pathes[index]
++            pointcloud_path = model_path.replace(
++                ".obj", ".ply" if self.npoints == 512 else f"_{self.npoints}.ply"
++            )
++            if osp.exists(pointcloud_path):
++                continue
++
++            verts, faces = self._load_mesh(model_path)
++            mesh = Meshes(verts=[verts], faces=[faces])
++            dense_points = ops.sample_points_from_meshes(mesh, 10000)[0]
++            dense_points = dense_points.float()
++
++            points = voxel_downsample(dense_points, npoints=self.npoints, size=0.01)
++
++            points = points.cpu().numpy()
++            pointcloud = o3d.geometry.PointCloud()
++            pointcloud.points = o3d.utility.Vector3dVector(points)
++
++            o3d.io.write_point_cloud(pointcloud_path, pointcloud)
++
++    def __getitem__(self, index):
++        model_path = self.data_pathes[index]
++        
++        L = model_path.split("/")
++        category = L[-2]
++        model_id = L[-1].split(".")[0]
++
++
++        pointcloud_path = model_path.replace(
++            ".obj", ".ply" if self.npoints == 512 else f"_{self.npoints}.ply"
++        )
++        pointcloud = o3d.io.read_point_cloud(pointcloud_path)
++        points = np.asarray(pointcloud.points)
++        points = torch.from_numpy(points).float()
++
++        return points, model_id, category
++
+ 
+ class ShapeNetEval(Dataset):
+     def __init__(self, root, npoints):
+@@ -234,6 +364,7 @@ class ShapeNetEval(Dataset):
+     def __getitem__(self, index):
+         model_path = self.data_pathes[index]
+ 
++       
+         pointcloud_path = model_path.replace(
+             ".obj", ".ply" if self.npoints == 512 else f"_{self.npoints}.ply"
+         )
+@@ -242,3 +373,69 @@ class ShapeNetEval(Dataset):
+         points = torch.from_numpy(points).float()
+ 
+         return points
++
++class ShapeNetEval3(Dataset):
++    def __init__(self, root, npoints):
++        super(ShapeNetEval3, self).__init__()
++        self.root = root
++        self.npoints = npoints
++
++        self.datas = []
++        self.data_pathes = []
++        txt = osp.join(osp.dirname(root), "1000.txt")
++        with open(txt, "r") as f:
++            lines = f.readlines()
++            for line in lines:
++                model_id, plane_num = line.strip().split(" ")
++                self.datas.append((model_id, plane_num))
++                self.data_pathes.append(osp.join(root, model_id + ".obj"))
++
++        self.sample()
++
++    def __len__(self):
++        return len(self.data_pathes)
++
++    def _load_mesh(self, model_path):
++        verts, faces, aux = load_obj(model_path, load_textures=False)
++        return verts, faces.verts_idx
++
++    def sample(self):
++        for index in progressbar.progressbar(range(len(self.data_pathes))):
++            model_path = self.data_pathes[index]
++            pointcloud_path = model_path.replace(
++                ".obj", ".ply" if self.npoints == 512 else f"_{self.npoints}.ply"
++            )
++            if osp.exists(pointcloud_path):
++                continue
++
++            verts, faces = self._load_mesh(model_path)
++            mesh = Meshes(verts=[verts], faces=[faces])
++            dense_points = ops.sample_points_from_meshes(mesh, 10000)[0]
++            dense_points = dense_points.float()
++
++            points = voxel_downsample(dense_points, npoints=self.npoints, size=0.01)
++
++            points = points.cpu().numpy()
++            pointcloud = o3d.geometry.PointCloud()
++            pointcloud.points = o3d.utility.Vector3dVector(points)
++
++            o3d.io.write_point_cloud(pointcloud_path, pointcloud)
++
++    def __getitem__(self, index):
++        model_path = self.data_pathes[index]
++        L = model_path.split("/")
++        model_id = L[-1].split(".")[0]
++       
++        pointcloud_path = model_path.replace(
++            ".obj", ".ply" if self.npoints == 512 else f"_{self.npoints}.ply"
++        )
++        pointcloud = o3d.io.read_point_cloud(pointcloud_path)
++        points = np.asarray(pointcloud.points)
++        points = torch.from_numpy(points).float()
++
++        return points, model_id
++
++if __name__=='__main__':
++    #dataset = ShapeNet(root='./dataset/ShapeNetCore.v2/', data_split='../data_split', cat = 'all', phase='test', npoints=512)
++    dataset = SymmetryDataset(root='/data/Software/Symmetry_v2/repository2/Symmetry_Dataset/dataset', split='test', npoints=512)
++    print(len(dataset))
+\ No newline at end of file
+diff --git a/lib/trainer.py b/lib/trainer.py
+index 2e4ef54..f39ceab 100644
+--- a/lib/trainer.py
++++ b/lib/trainer.py
+@@ -13,7 +13,8 @@ from .base_trainer import BaseTrainer
+ from .logger import Logger
+ from .loss import SymmetryDistanceError
+ from .model import SymmetryNet
+-from .dataset import ShapeNet, ShapeNetEval
++from .dataset import ShapeNet, ShapeNetEval, SymmetryDataset
++from .symmetria_xz_dataset import SymmetriaXZ
+ from .util import DataLoaderX
+ 
+ 
+@@ -113,3 +114,99 @@ class Trainer(BaseTrainer):
+ 
+             total_loss = total_loss / len(self.val_loader) / self.opts.batch_size
+             self.logger.write(f"eval loss: {total_loss}")
++
++class TrainerSymmetry(BaseTrainer):
++    def __init__(self, opts):
++        super().__init__(opts)
++
++    def prepare_summary_writer(self):
++        self.logger = Logger(self.opts)
++
++    def build_loss(self):
++        self.losser = SymmetryDistanceError()
++
++    def build_model(self):
++        self.model = SymmetryNet(
++            self.opts.mlps,
++            self.opts.ks,
++            self.opts.radius,
++            self.opts.rotations,
++            self.opts.thre,
++            self.opts.nsample,
++            self.opts.min_cluster_size,
++        ).cuda()
++
++    def prepare_dataset(self):
++        self.train_dataset = SymmetriaXZ(
++            self.opts.dataset_root,
++            'train',
++            npoints=self.opts.npoints,
++        )
++        self.val_dataset = SymmetriaXZ(self.opts.eval_root,'valid', self.opts.npoints)
++
++        self.train_loader = DataLoaderX(
++            self.train_dataset,
++            batch_size=self.opts.batch_size,
++            shuffle=True,
++            num_workers=self.opts.num_workers,
++        )
++        self.val_loader = DataLoaderX(
++            self.val_dataset,
++            batch_size=self.opts.batch_size,
++            num_workers=self.opts.num_workers,
++        )
++
++    def create_optimizers(self):
++        self.optimizer = optim.Adam(self.model.parameters(), lr=self.opts.learning_rate)
++        self.lr_scheduler = optim.lr_scheduler.StepLR(
++            self.optimizer, step_size=10, gamma=0.7
++        )
++
++    def train_epoch(self):
++        self.model.train()
++        with tqdm(total=len(self.train_loader), ncols=80) as bar:
++            for i, data in enumerate(self.train_loader):
++                bar.set_description(f"Train: [{self.epoch}/{self.global_step}]")
++                pos,model_id = data
++                pos = pos.cuda()
++
++                self.optimizer.zero_grad()
++                cluster_plane, cluster_batch = self.model(pos)
++
++                loss = self.losser(pos, cluster_plane, cluster_batch)
++                self.loss = loss.item()
++                loss.backward()
++                self.optimizer.step()
++
++                self.logger.summary(
++                    self.global_step, log_dict={"train_loss": self.loss}
++                )
++                self.global_step += 1
++
++                bar.set_postfix(loss=f"{self.loss:.3}")
++                bar.update(1)
++
++    @torch.no_grad()
++    def evaluate(self):
++        self.model.eval()
++        total_loss = 0.0
++        with tqdm(total=len(self.train_loader), ncols=80) as bar:
++            bar.set_description(f"Eval: [{self.epoch}]")
++
++            for i, data in enumerate(self.val_loader):
++                pos,model_id = data
++                pos = pos.cuda()
++
++                cluster_plane, cluster_batch = self.model(pos)
++                loss = self.losser(pos, cluster_plane, cluster_batch)
++                total_loss += loss.item() * self.opts.batch_size
++
++                self.logger.summary(
++                    self.global_step, log_dict={"val_loss": loss.item()}
++                )
++
++                bar.set_postfix(loss=f"{loss.item():.3}")
++                bar.update(1)
++
++            total_loss = total_loss / len(self.val_loader) / self.opts.batch_size
++            self.logger.write(f"eval loss: {total_loss}")
+\ No newline at end of file
+diff --git a/run_train.sh b/run_train.sh
+index 3357993..9b0ecc3 100755
+--- a/run_train.sh
++++ b/run_train.sh
+@@ -5,4 +5,4 @@ then
+     mkdir -p .tmp
+ fi
+ 
+-CUDA_VISIBLE_DEVICES=0 python train.py --config configs/train.yaml
++CUDA_VISIBLE_DEVICES=0 python train_symmetry.py --config configs/train_symmetry.yaml

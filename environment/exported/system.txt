@@ -1,0 +1,4 @@
+Linux atocha 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+name, driver_version
+NVIDIA GeForce RTX 3060, 570.153.02
+Build cuda_12.8.r12.8/compiler.35583870_0

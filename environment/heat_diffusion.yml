@@ -1,0 +1,17 @@
+# Heat-Diffusion (methods/heat_diffusion). Needs a CUDA GPU for chamferdist.
+# Exact versions used in the paper: environment/exported/heat_diffusion_venv.txt
+#   conda env create -f environment/heat_diffusion.yml
+name: symbench-hd
+channels: [pytorch, nvidia, conda-forge]
+dependencies:
+  - python=3.10
+  - pytorch=2.1
+  - pytorch-cuda=12.1
+  - numpy<2
+  - scipy
+  - pip
+  - pip:
+      - open3d
+      - robust_laplacian
+      - polyscope
+      - chamferdist

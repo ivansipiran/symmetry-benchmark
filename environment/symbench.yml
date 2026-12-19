@@ -1,0 +1,16 @@
+# Evaluation, analysis, figures, viewer, and the CPU methods (generalized moments, GISIF, 3DSymm).
+#   conda env create -f environment/symbench.yml
+name: symbench
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - numpy>=1.24
+  - scipy>=1.10
+  - matplotlib>=3.8
+  - tqdm
+  - trimesh            # meshes (classify_removed.py, make_removed_xz.py, viewer)
+  - pip
+  - pip:
+      - plotly>=5.18   # interactive viewer (tools/view_symmetry.py --html)
+      - huggingface_hub>=0.30   # data/download_data.sh
+      - polyscope      # optional: desktop viewer and tools/render_examples.py

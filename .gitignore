@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+results/
+third_party/
+data/*/
+!data/lists/
+data/.archives/
+view_*.html
+!data/hf/

@@ -1,0 +1,16 @@
+# Zero-shot (methods/zero_shot): DINOv2 features back-projected from rendered views.
+# The DINOv2 weights are fetched by torch.hub on first use. Exact versions used in the
+# paper: environment/exported/Isaac.yml
+#   conda env create -f environment/zeroshot.yml
+name: symbench-zeroshot
+channels: [pytorch, nvidia, conda-forge]
+dependencies:
+  - python=3.10
+  - pytorch=2.1
+  - pytorch-cuda=12.1
+  - numpy<2
+  - scipy
+  - scikit-learn
+  - pip
+  - pip:
+      - "git+https://github.com/facebookresearch/pytorch3d.git@stable"

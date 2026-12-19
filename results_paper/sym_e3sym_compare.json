@@ -1,0 +1,106 @@
+{
+  "settings": {
+    "gt_path": "/data/Datasets/sym-easy-10k/test",
+    "method": [
+      "E3Sym-ShapeNet=/data/Software/SIBGRAPI/output_sym_easy_e3sym,prefix=_res.txt",
+      "E3Sym-Symmetria=/data/Software/SIBGRAPI/output_sym_easy_e3sym_retrained,prefix=_res.txt"
+    ],
+    "prefix": ".sym",
+    "threshold_confidence": 0.0,
+    "ignore_conf": false,
+    "top_k": [],
+    "merge": 0.05,
+    "subset": null,
+    "tau_max": 0.2,
+    "n_tau": 100,
+    "angle_max": 15.0,
+    "offset_max": 0.2,
+    "no_sde": false,
+    "no_map": false,
+    "no_am": false,
+    "map_eps": 0.01,
+    "map_theta": 0.01,
+    "am_delta": 0.03,
+    "am_sample": 1000,
+    "am_relative": true,
+    "legacy": false,
+    "bootstrap": 1000,
+    "seed": 0,
+    "workers": 12,
+    "out": "sym_e3sym_compare"
+  },
+  "methods": {
+    "E3Sym-ShapeNet": {
+      "n_objects": 1002,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 3407,
+      "n_pred": 1860,
+      "F_std": 0.5845832542244163,
+      "F_strict": 0.504575659768369,
+      "AUC_F_combined": 0.5224131384089613,
+      "AUC_R_combined": 0.40380833577927805,
+      "AUC_F_angle": 0.5623523827605849,
+      "AUC_F_offset": 0.5695291437250807,
+      "SDE": 0.014541734294807752,
+      "SDE_n_planes": 1860,
+      "MAP": 0.8246839654025282,
+      "PHC": 0.7924151696606786,
+      "AM": 0.8884856549527209,
+      "CR": 0.47471490352628076,
+      "CI95": {
+        "F_std": [
+          0.5599699533618225,
+          0.6072351211144478
+        ],
+        "F_strict": [
+          0.48244535606578415,
+          0.5257420845578716
+        ],
+        "AUC_F_combined": [
+          0.5002330319388235,
+          0.5429339794523945
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    },
+    "E3Sym-Symmetria": {
+      "n_objects": 1002,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 3407,
+      "n_pred": 1819,
+      "F_std": 0.5664944508228089,
+      "F_strict": 0.4864906238040566,
+      "AUC_F_combined": 0.5062705702257941,
+      "AUC_R_combined": 0.38828441444085693,
+      "AUC_F_angle": 0.5487791810179868,
+      "AUC_F_offset": 0.5566245694603903,
+      "SDE": 0.017626621575751227,
+      "SDE_n_planes": 1819,
+      "MAP": 0.806276336216456,
+      "PHC": 0.7744510978043913,
+      "AM": 0.874750499001996,
+      "CR": 0.48093280106453756,
+      "CI95": {
+        "F_std": [
+          0.5414105273268658,
+          0.5893170061257904
+        ],
+        "F_strict": [
+          0.4637870452679265,
+          0.5082919871152645
+        ],
+        "AUC_F_combined": [
+          0.484162218094739,
+          0.5269948336933338
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    }
+  }
+}

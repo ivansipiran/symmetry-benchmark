@@ -1,0 +1,11 @@
+# archive  repository  sha256  size   (written by release/upload_to_hf.py)
+shapenet850.tar.gz shapenet 9f6ac61322e396d82667e223b5b31eec02afc3163c12189ee47823424ece9b72 79M
+shapenet_removed.tar.gz shapenet 0328f55aae84940d4076a31d0cc3956148235f1a86787729d9d89885ff43928b 14M
+e3sym_symeasy10k.tar.gz open 6694059f9493c9b8d8f269857a25eb0c3609597a90886bde49165f1a6281cf39 432K
+predictions.tar.gz open 19efb634d8c3b89b7c49dabed48d5540936913827bb6e2d484afa547393ca0a7 3,4M
+symmetria_test.tar.gz open bfad8a6999598a6175ba699abb017af93bfaf4b30c1e6bb3cf3c922c6c000030 85M
+symmetria_trainvalid.tar.gz open 42ecd363d1e308a6e5ca3f90fe3998ab82ae860a99c7b022ee32d17e5d28f972 758M
+zeroshot_features/shapenet850 open folder 22G
+zeroshot_features/symmetria_test open folder 18G
+zeroshot_features/shapenet_removed open folder 2,0G
+zeroshot_features/symmetria_rot200 open folder 2,4G

@@ -1,0 +1,418 @@
+{
+  "settings": {
+    "gt_path": "/data/Datasets/ShapeNet_Symmetry_850",
+    "method": [
+      "Generalized moments=/data/Software/SIBGRAPI/output_shapenet_martinet",
+      "Heat-Diffusion=/data/Software/SIBGRAPI/output_diffusion_shapenet_850,conf=0.97",
+      "GISIF=/data/Software/SIBGRAPI/output_shapenet_wang_corregido",
+      "3DSymm=/data/Software/SIBGRAPI/output_3dsymm_shapenet_850",
+      "E3Sym=/data/Software/SIBGRAPI/output_shapenet850_e3sym_xz_raw,prefix=_res.txt",
+      "Zero-shot=/data/Software/SIBGRAPI/output_shapenet_850_Isaac,conf=0.94"
+    ],
+    "prefix": ".sym",
+    "threshold_confidence": 0.0,
+    "ignore_conf": false,
+    "top_k": [
+      "3DSymm=2"
+    ],
+    "merge": 0.05,
+    "subset": null,
+    "tau_max": 0.2,
+    "n_tau": 100,
+    "angle_max": 15.0,
+    "offset_max": 0.2,
+    "no_sde": false,
+    "no_map": false,
+    "no_am": false,
+    "map_eps": 0.01,
+    "map_theta": 0.01,
+    "am_delta": 0.03,
+    "am_sample": 1000,
+    "am_relative": true,
+    "legacy": true,
+    "bootstrap": 1000,
+    "seed": 0,
+    "workers": 12,
+    "out": "final_shapenet"
+  },
+  "methods": {
+    "Generalized moments": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 1654,
+      "F_std": 0.4518365817091454,
+      "F_strict": 0.3982008995502249,
+      "AUC_F_combined": 0.4095389805097452,
+      "AUC_R_combined": 0.5387820512820513,
+      "AUC_F_angle": 0.4238943028485756,
+      "AUC_F_offset": 0.6150674662668665,
+      "SDE": 0.0005627456349605811,
+      "SDE_n_planes": 1654,
+      "MAP": 0.6639215686274509,
+      "PHC": 0.6494117647058824,
+      "AM": 0.7995088136264608,
+      "CR": 0.5133227450980392,
+      "MAP_LEGACY": 0.6627450980392156,
+      "PHC_LEGACY": 0.648235294117647,
+      "AM_LEGACY": 0.5903901762725292,
+      "CR_LEGACY": 0.5659768627450981,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.4516491754122938,
+          "F_strict": 0.39790104947526234,
+          "n_pred": 1654
+        },
+        "optimal_raw": {
+          "F_std": 0.4518365817091454,
+          "F_strict": 0.3980509745127436,
+          "n_pred": 1654
+        },
+        "greedy_norm": {
+          "F_std": 0.4516491754122938,
+          "F_strict": 0.3980509745127437,
+          "n_pred": 1654
+        },
+        "optimal_norm": {
+          "F_std": 0.4518365817091454,
+          "F_strict": 0.3982008995502249,
+          "n_pred": 1654
+        }
+      },
+      "SDE_merge02": 0.0005332601066720308,
+      "CI95": {
+        "F_std": [
+          0.43139553186688406,
+          0.4702723355978313
+        ],
+        "F_strict": [
+          0.3789067989025632,
+          0.41701946810661134
+        ],
+        "AUC_F_combined": [
+          0.3908499355752156,
+          0.42699788127731503
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    },
+    "Heat-Diffusion": {
+      "n_objects": 850,
+      "n_missing_pred_files": 1,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 818,
+      "F_std": 0.7270742358078603,
+      "F_strict": 0.6906113537117904,
+      "AUC_F_combined": 0.6800818777292574,
+      "AUC_R_combined": 0.6143540433925049,
+      "AUC_F_angle": 0.6964465065502183,
+      "AUC_F_offset": 0.7618722707423581,
+      "SDE": 0.00033846996901860607,
+      "SDE_n_planes": 818,
+      "MAP": 0.6511764705882352,
+      "PHC": 0.6352941176470588,
+      "AM": 0.7439657357892651,
+      "CR": 0.6009635294117647,
+      "MAP_LEGACY": 0.6511764705882352,
+      "PHC_LEGACY": 0.6352941176470588,
+      "AM_LEGACY": 0.6458660019908549,
+      "CR_LEGACY": 0.623505692972124,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.7270742358078603,
+          "F_strict": 0.6906113537117904,
+          "n_pred": 818
+        },
+        "optimal_raw": {
+          "F_std": 0.7270742358078603,
+          "F_strict": 0.6906113537117904,
+          "n_pred": 818
+        },
+        "greedy_norm": {
+          "F_std": 0.7270742358078603,
+          "F_strict": 0.6906113537117904,
+          "n_pred": 818
+        },
+        "optimal_norm": {
+          "F_std": 0.7270742358078603,
+          "F_strict": 0.6906113537117904,
+          "n_pred": 818
+        }
+      },
+      "SDE_merge02": 0.0003389922362738838,
+      "CI95": {
+        "F_std": [
+          0.7040305289044194,
+          0.7495883379953319
+        ],
+        "F_strict": [
+          0.666879781420765,
+          0.7140532530499961
+        ],
+        "AUC_F_combined": [
+          0.6581358072589678,
+          0.7021720578450942
+        ]
+      },
+      "threshold_confidence": 0.97,
+      "top_k": null,
+      "merge": 0.05
+    },
+    "GISIF": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 2213,
+      "F_std": 0.5065075921908894,
+      "F_strict": 0.38425782460489616,
+      "AUC_F_combined": 0.4407995041834521,
+      "AUC_R_combined": 0.7014102564102566,
+      "AUC_F_angle": 0.4714502634025411,
+      "AUC_F_offset": 0.5961915091416174,
+      "SDE": 0.0014820825876876332,
+      "SDE_n_planes": 2213,
+      "MAP": 0.8140196078431373,
+      "PHC": 0.7552941176470588,
+      "AM": 0.822602495543672,
+      "CR": 0.37433058823529414,
+      "MAP_LEGACY": 0.8134313725490196,
+      "PHC_LEGACY": 0.7552941176470588,
+      "AM_LEGACY": 0.5831035848682908,
+      "CR_LEGACY": 0.4351929411764706,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.5065075921908894,
+          "F_strict": 0.38413387046792685,
+          "n_pred": 2213
+        },
+        "optimal_raw": {
+          "F_std": 0.5065075921908894,
+          "F_strict": 0.38413387046792685,
+          "n_pred": 2213
+        },
+        "greedy_norm": {
+          "F_std": 0.5065075921908894,
+          "F_strict": 0.38425782460489616,
+          "n_pred": 2213
+        },
+        "optimal_norm": {
+          "F_std": 0.5065075921908894,
+          "F_strict": 0.38425782460489616,
+          "n_pred": 2213
+        }
+      },
+      "SDE_merge02": 0.0014823958626769924,
+      "CI95": {
+        "F_std": [
+          0.4929569907159081,
+          0.5198978578797647
+        ],
+        "F_strict": [
+          0.3696418002161001,
+          0.3977692222019724
+        ],
+        "AUC_F_combined": [
+          0.4283101472438064,
+          0.45231782881900234
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    },
+    "3DSymm": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 1278,
+      "F_std": 0.16295811518324607,
+      "F_strict": 0.07678883071553229,
+      "AUC_F_combined": 0.13164485165794068,
+      "AUC_R_combined": 0.14878205128205127,
+      "AUC_F_angle": 0.16312390924956374,
+      "AUC_F_offset": 0.6984860383944155,
+      "SDE": 0.0038669393439745236,
+      "SDE_n_planes": 1278,
+      "MAP": 0.1888235294117647,
+      "PHC": 0.1623529411764706,
+      "AM": 0.58815210932858,
+      "CR": 0.6582207843137254,
+      "MAP_LEGACY": 0.1888235294117647,
+      "PHC_LEGACY": 0.1623529411764706,
+      "AM_LEGACY": 0.37286987522281645,
+      "CR_LEGACY": 0.7134098039215686,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.16295811518324607,
+          "F_strict": 0.07678883071553229,
+          "n_pred": 1278
+        },
+        "optimal_raw": {
+          "F_std": 0.16295811518324607,
+          "F_strict": 0.07678883071553229,
+          "n_pred": 1278
+        },
+        "greedy_norm": {
+          "F_std": 0.16295811518324607,
+          "F_strict": 0.07678883071553229,
+          "n_pred": 1278
+        },
+        "optimal_norm": {
+          "F_std": 0.16295811518324607,
+          "F_strict": 0.07678883071553229,
+          "n_pred": 1278
+        }
+      },
+      "SDE_merge02": 0.0038669393439745236,
+      "CI95": {
+        "F_std": [
+          0.14394849644967675,
+          0.18244421149909307
+        ],
+        "F_strict": [
+          0.06322270742358078,
+          0.09028899932528009
+        ],
+        "AUC_F_combined": [
+          0.11553698030634574,
+          0.14816087610430162
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": 2,
+      "merge": 0.05
+    },
+    "E3Sym": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 1190,
+      "F_std": 0.7924228675136116,
+      "F_strict": 0.7210526315789473,
+      "AUC_F_combined": 0.7261025408348459,
+      "AUC_R_combined": 0.7891173570019723,
+      "AUC_F_angle": 0.7519056261343013,
+      "AUC_F_offset": 0.8493784029038113,
+      "SDE": 0.0009335033131965162,
+      "SDE_n_planes": 1190,
+      "MAP": 0.8054901960784314,
+      "PHC": 0.76,
+      "AM": 0.9305634779164189,
+      "CR": 0.490652156862745,
+      "MAP_LEGACY": 0.8049019607843139,
+      "PHC_LEGACY": 0.76,
+      "AM_LEGACY": 0.8294087938205587,
+      "CR_LEGACY": 0.5247494117647059,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.7924228675136116,
+          "F_strict": 0.7210526315789473,
+          "n_pred": 1190
+        },
+        "optimal_raw": {
+          "F_std": 0.7924228675136116,
+          "F_strict": 0.7210526315789473,
+          "n_pred": 1190
+        },
+        "greedy_norm": {
+          "F_std": 0.7924228675136116,
+          "F_strict": 0.7210526315789473,
+          "n_pred": 1190
+        },
+        "optimal_norm": {
+          "F_std": 0.7924228675136116,
+          "F_strict": 0.7210526315789473,
+          "n_pred": 1190
+        }
+      },
+      "SDE_merge02": 0.0009335033131965162,
+      "CI95": {
+        "F_std": [
+          0.7728060968970701,
+          0.8105348127111408
+        ],
+        "F_strict": [
+          0.6998647561935748,
+          0.7410140830425092
+        ],
+        "AUC_F_combined": [
+          0.707656532792751,
+          0.7430726265921094
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    },
+    "Zero-shot": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 1189,
+      "F_std": 0.7791647753064004,
+      "F_strict": 0.7753064003631411,
+      "AUC_F_combined": 0.7626236949614164,
+      "AUC_R_combined": 0.8284319526627222,
+      "AUC_F_angle": 0.7699863822060825,
+      "AUC_F_offset": 0.7805991829323652,
+      "SDE": 0.00029443060843719655,
+      "SDE_n_planes": 1189,
+      "MAP": 0.8384313725490197,
+      "PHC": 0.8258823529411765,
+      "AM": 0.8529239170415641,
+      "CR": 0.5171760784313725,
+      "MAP_LEGACY": 0.8384313725490197,
+      "PHC_LEGACY": 0.8258823529411765,
+      "AM_LEGACY": 0.7425379283026341,
+      "CR_LEGACY": 0.5456305882352941,
+      "legacy": {
+        "greedy_raw": {
+          "F_std": 0.7791647753064004,
+          "F_strict": 0.7751248297775761,
+          "n_pred": 1189
+        },
+        "optimal_raw": {
+          "F_std": 0.7791647753064004,
+          "F_strict": 0.7751248297775761,
+          "n_pred": 1189
+        },
+        "greedy_norm": {
+          "F_std": 0.7791647753064004,
+          "F_strict": 0.7753064003631411,
+          "n_pred": 1189
+        },
+        "optimal_norm": {
+          "F_std": 0.7791647753064004,
+          "F_strict": 0.7753064003631411,
+          "n_pred": 1189
+        }
+      },
+      "SDE_merge02": 0.00030159467764033244,
+      "CI95": {
+        "F_std": [
+          0.7575673588157001,
+          0.801197062280115
+        ],
+        "F_strict": [
+          0.7535076032655001,
+          0.7969804735883425
+        ],
+        "AUC_F_combined": [
+          0.7413359090132478,
+          0.7843081042794584
+        ]
+      },
+      "threshold_confidence": 0.94,
+      "top_k": null,
+      "merge": 0.05
+    }
+  }
+}

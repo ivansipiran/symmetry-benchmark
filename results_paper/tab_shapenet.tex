@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Symmetry detection results on the curated 850-object ShapeNet subset. F-Score@standard and F-Score@strict use the standard and strict threshold sets, respectively, and AUC$_F$ is the normalized area under the F-score curve for $\tau \in (0, 0.20]$ (Eq.~\ref{eq:aucf}). SDE values are reported in units of $10^{-4}$. All metrics are computed from the same set of predictions per method, after the confidence filtering and merging of Section~\ref{Sec:Methods}. Arrows indicate whether higher ($\uparrow$) or lower ($\downarrow$) values are better. Best result per column in \textbf{bold}.}
+\label{Tab:ResultsShapeNet}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{\makecell{F-Score$\,\uparrow$ \\ @standard}} & \textbf{\makecell{F-Score$\,\uparrow$ \\ @strict}} & \textbf{AUC$_F\,\uparrow$} & \textbf{SDE$\,\downarrow$} & \textbf{mAP$\,\uparrow$} & \textbf{PHC$\,\uparrow$} & \textbf{AM$\,\uparrow$} & \textbf{CR$\,\downarrow$} \\
+\midrule
+Generalized moments~\cite{Martinet2006} & 0.45 & 0.40 & 0.41 & 5.63 & 0.66 & 0.65 & 0.80 & 0.51 \\
+Heat-Diffusion~\cite{Sipiran2014} & 0.73 & 0.69 & 0.68 & 3.38 & 0.65 & 0.64 & 0.74 & 0.60 \\
+GISIF~\cite{Wang2014} & 0.51 & 0.38 & 0.44 & 14.82 & 0.81 & 0.76 & 0.82 & \textbf{0.37} \\
+3DSymm~\cite{Nagar2020} & 0.16 & 0.08 & 0.13 & 38.67 & 0.19 & 0.16 & 0.59 & 0.66 \\
+E3Sym~\cite{Li2023} & \textbf{0.79} & 0.72 & 0.73 & 9.34 & 0.81 & 0.76 & \textbf{0.93} & 0.49 \\
+Zero-shot~\cite{Aguirre2025_back} & 0.78 & \textbf{0.78} & \textbf{0.76} & \textbf{2.94} & \textbf{0.84} & \textbf{0.83} & 0.85 & 0.52 \\
+\bottomrule
+\end{tabular}
+\end{table*}

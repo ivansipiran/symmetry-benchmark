@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "gt_path": "/data/Datasets/ShapeNet_Symmetry_850",
+    "method": [
+      "E3Sym-xz-centroid=/data/Software/SIBGRAPI/output_shapenet850_e3sym_xz_centroid,prefix=_res.txt"
+    ],
+    "prefix": ".sym",
+    "threshold_confidence": 0.0,
+    "ignore_conf": false,
+    "top_k": [],
+    "merge": 0.05,
+    "subset": null,
+    "tau_max": 0.2,
+    "n_tau": 100,
+    "angle_max": 15.0,
+    "offset_max": 0.2,
+    "no_sde": false,
+    "no_map": false,
+    "no_am": false,
+    "map_eps": 0.01,
+    "map_theta": 0.01,
+    "am_delta": 0.03,
+    "am_sample": 1000,
+    "am_relative": true,
+    "legacy": false,
+    "bootstrap": 1000,
+    "seed": 0,
+    "workers": 12,
+    "out": "sn850_e3sym_centroid"
+  },
+  "methods": {
+    "E3Sym-xz-centroid": {
+      "n_objects": 850,
+      "n_missing_pred_files": 0,
+      "n_files_without_count_line": 0,
+      "n_gt": 1014,
+      "n_pred": 1324,
+      "F_std": 0.7502138579982891,
+      "F_strict": 0.689820359281437,
+      "AUC_F_combined": 0.6882292557741659,
+      "AUC_R_combined": 0.793431952662722,
+      "AUC_F_angle": 0.7108597091531224,
+      "AUC_F_offset": 0.80142001710864,
+      "SDE": 0.0007943026651957257,
+      "SDE_n_planes": 1324,
+      "MAP": 0.7652941176470588,
+      "PHC": 0.6952941176470588,
+      "AM": 0.9399172113289759,
+      "CR": 0.468343137254902,
+      "CI95": {
+        "F_std": [
+          0.7305529793985208,
+          0.7688102669854417
+        ],
+        "F_strict": [
+          0.6695997862497676,
+          0.7098250453247577
+        ],
+        "AUC_F_combined": [
+          0.6696809838000212,
+          0.7059951542717334
+        ]
+      },
+      "threshold_confidence": 0.0,
+      "top_k": null,
+      "merge": 0.05
+    }
+  }
+}
