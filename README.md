@@ -2,7 +2,7 @@
 
 Code and data to reproduce every result of the paper *3D Symmetry Detection: A Survey and
 Benchmark* (Computers & Graphics): the six evaluated methods, the unified evaluation
-protocol, every experiment (Tables 2–4, the analyses of Sec. 4.4, the curves of Figures 8
+protocol, every experiment (Tables 2–6, the analyses of Sec. 4.4, the curves of Figures 8
 and 11), and a viewer for objects with their ground-truth and predicted symmetries.
 
 ## Quick start
@@ -27,13 +27,13 @@ Each script evaluates the released predictions by default, or recomputes them fi
 
 | Script | Paper | Main outputs |
 |---|---|---|
-| `e1_main_tables.sh` | Tables 2 and 3, Figures 8 and 11, Table R1 of the response | `tab_shapenet.tex`, `tab_symmetria.tex`, `curves_*.pdf` |
+| `e1_main_tables.sh` | Tables 2 and 4, Figures 8 and 11, Table R1 of the response | `tab_shapenet.tex`, `tab_symmetria.tex`, `curves_*.pdf` |
 | `e2_thresholds.sh` | confidence thresholds and 3DSymm top-k by cross-validation (Sec. 4.3) | `cv_*.txt` |
-| `e3_curation.sh` | curated vs. removed ShapeNet objects (Sec. 4.4) | `removed_summary.md/.tex` |
+| `e3_curation.sh` | curated vs. removed ShapeNet objects (Table 3) | `removed_summary.md/.tex` |
 | `e4_rotational.sh` | objects with near-continuous rotational symmetry (Sec. 4.2) | `*_revolution.csv`, `*_nonearrot.json` |
-| `e5_orientation.sh` | Symmetria in canonical and rotated poses (Sec. 4.4) | `rotation_summary.md/.tex` |
+| `e5_orientation.sh` | Symmetria in canonical and rotated poses (Table 5) | `rotation_summary.md/.tex` |
 | `e6_e3sym_retrain.sh` | E3Sym retrained on Sym-Easy-10K (`--train`: from scratch) | `sym_e3sym_compare.json`, loss figure |
-| `e7_runtime.sh` | running times (Table 4; hardware dependent) | `runtime_*.csv` |
+| `e7_runtime.sh` | running times (Table 6; hardware dependent) | `runtime_*.csv` |
 
 From the released predictions, every experiment runs on a CPU (E1–E5 in less than an hour
 with 8 workers). With `--rerun`, Heat-Diffusion, E3Sym and Zero-shot need a CUDA GPU.
@@ -96,18 +96,35 @@ tests/          synthetic smoke test, comparison with the paper
 * Generalized moments, GISIF and 3DSymm reproduce the released predictions exactly.
   Heat-Diffusion reproduces them on ShapeNet above its confidence threshold; on Symmetria,
   running the released code again gives F-Score@standard/strict of 0.74/0.63 against
-  0.75/0.64 for the stored predictions used in Table 3 (`methods/README.md`).
+  0.75/0.64 for the stored predictions used in Table 4 (`methods/README.md`).
 * Zero-shot reproduces the released predictions from the released features; recomputing the
   features gives the same values up to the non-determinism of GPU rendering.
 
 ## Citation
 
+If you use this benchmark, please cite the paper (under review; this entry will be updated on
+publication):
+
 ```bibtex
-TODO
+@article{sipiran2026symmetry,
+  author  = {Sipiran, Ivan},
+  title   = {{3D} Symmetry Detection: A Survey and Benchmark},
+  journal = {Computers \& Graphics},
+  year    = {2026},
+  note    = {Under review}
+}
 ```
+
+Please also cite the datasets ([ShapeNet](https://shapenet.org), [Symmetria](https://doi.org/10.1007/s11263-025-02684-0))
+and the original papers of the methods you use.
 
 ## License
 
-Code: TODO. Data, on the Hugging Face Hub: the ShapeNet-derived point clouds and annotations
-are in a gated repository, under the ShapeNet terms of use (non-commercial research and
-education; `data/TERMS_SHAPENET.md`); the other data are public (CC BY 4.0).
+The code written for this benchmark is released under the MIT License (`LICENSE`).
+Third-party code keeps the terms of its authors: E3Sym is not redistributed (it is fetched
+from its official repository by `methods/e3sym/setup_e3sym.sh`), and `methods/e3sym/patches/`
+contains only our changes to it (a diff, and our evaluation and training scripts adapted from
+its `test.py` and `train.py`). Data, on the Hugging Face Hub: the ShapeNet-derived point
+clouds and annotations are in a gated repository, under the ShapeNet terms of use
+(non-commercial research and education; `data/TERMS_SHAPENET.md`); the other data are public
+(CC BY 4.0).

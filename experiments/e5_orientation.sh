@@ -6,7 +6,7 @@
 #
 # Builds data/symmetria_rot200 (rotated clouds + transformed annotations, seed 0) and
 # data/symmetria_canon200 (links to the same objects in canonical pose).
-# Canonical pose: generalized moments, GISIF and Zero-shot use their Table 3 predictions;
+# Canonical pose: generalized moments, GISIF and Zero-shot use their Table 4 predictions;
 # Heat-Diffusion, 3DSymm and E3Sym (unit-sphere normalization, which does not depend on the
 # pose) were run on the 199 objects with the released code.
 # Output: results/e5/sym200_{canon,rot}.json, rotation_summary.md (deltas with bootstrap CIs)

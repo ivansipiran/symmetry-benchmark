@@ -10,14 +10,13 @@ Based on test2.py. Differences:
     file reading and pre-processing are excluded, as for the other methods;
   * the same random subset of shapes as the other methods is used
     (--limit / --seed over the sorted list of .xz files of the dataset);
-  * two input modes:
-      --dataset shapenet   : shapes come from the original E3Sym loader
-                             (ShapeNetEval3 over opts.eval_root), i.e. exactly
-                             the input that produced the results in the paper;
-                             --subset_dir only provides the list of the 850
-                             object names, from which the subset is drawn.
-      --dataset symmetria  : shapes are read from the Symmetria .xz files and
-                             pre-processed with preprocess_symmetria().
+  * shapes are read from the .xz files of --subset_dir and pre-processed exactly
+    as in the evaluation of the paper (run_e3sym_symmetria.preprocess, 10,000
+    points, voxel downsampling to 512 points), with the normalization used there:
+      --dataset shapenet   : --normalize none (the benchmark clouds are already in
+                             the frame of E3Sym's training data);
+      --dataset symmetria  : --normalize bbox (bounding box centered at the
+                             origin, unit diagonal).
 
 Place this file in the root of the E3Sym repository (next to test2.py) and
 runtime_timer.py in the same folder.
@@ -27,12 +26,12 @@ Examples
 python run_e3sym_timing.py --config configs/test_fixed_noise.yaml \
     --dataset shapenet --subset_dir /data/ShapeNet850_xz \
     --output_dir results_timing/e3sym_shapenet \
-    --limit 105 --seed 0 --timing_csv runtime_e3sym.csv --dataset_name ShapeNet
+    --limit 100 --seed 0 --timing_csv runtime_e3sym.csv --dataset_name ShapeNet
 
 python run_e3sym_timing.py --config configs/test_fixed_noise.yaml \
     --dataset symmetria --subset_dir /data/Sym-Easy-10K \
     --output_dir results_timing/e3sym_symmetria \
-    --limit 105 --seed 0 --timing_csv runtime_e3sym.csv --dataset_name Symmetria
+    --limit 100 --seed 0 --timing_csv runtime_e3sym.csv --dataset_name Symmetria
 
 python runtime_timer.py runtime_e3sym.csv
 """
@@ -42,6 +41,7 @@ import lzma
 import os
 import os.path as osp
 import random
+import sys
 
 import numpy as np
 import torch
@@ -49,6 +49,7 @@ import yaml
 from easydict import EasyDict
 from tqdm import tqdm
 
+sys.path.insert(0, os.getcwd())          # E3Sym repository (lib/, run_e3sym_symmetria.py)
 from lib.model import SymmetryNet
 from runtime_timer import ShapeTimer
 
@@ -82,31 +83,8 @@ def stem(path):
 
 
 # ---------------------------------------------------------------------------
-# Symmetria input
+# Symmetria input (pre-processing: run_e3sym_symmetria.preprocess)
 # ---------------------------------------------------------------------------
-def load_xz(path):
-    with lzma.open(path, "rb") as f:
-        return np.loadtxt(f)[:, :3].astype(np.float32)
-
-
-def preprocess_symmetria(points, npoints, rng):
-    """Bring a Symmetria cloud to the input convention of E3Sym.
-
-    !!! Must replicate ShapeNetEval3.__getitem__ (lib/dataset.py) !!!
-    Current assumption: centre at the centroid, scale to the unit sphere,
-    random subset of `npoints` points.
-
-    Returns the network input and (centroid, scale), so that planes can be
-    mapped back to the original coordinates.
-    """
-    c = points.mean(axis=0)
-    x = points - c
-    s = float(np.linalg.norm(x, axis=1).max()) or 1.0
-    x = x / s
-    idx = rng.choice(len(x), npoints, replace=len(x) < npoints)
-    return x[idx], c, s
-
-
 def planes_to_original(planes, c, s):
     """n.y + d = 0 with y = (x - c)/s  ->  n.x + (d*s - n.c) = 0."""
     out = planes.copy()
@@ -132,12 +110,19 @@ def main():
     ap.add_argument("--seed", type=int, default=0,
                     help="Seed of the random subset (same as other runners).")
     ap.add_argument("--timing_csv", default=None)
+    ap.add_argument("--n_dense", type=int, default=10000,
+                    help="Points kept before voxel downsampling (as in the paper).")
+    ap.add_argument("--normalize", default=None,
+                    help="Normalization of run_e3sym_symmetria.py; default as in the "
+                         "paper: none (shapenet) or bbox (symmetria).")
     ap.add_argument("--method_name", default="E3Sym")
     ap.add_argument("--dataset_name", default=None)
     ap.add_argument("--cudnn_benchmark", action="store_true",
                     help="Enable cuDNN autotuning. By default the settings of "
                          "test2.py are kept (cuDNN disabled, deterministic).")
     args = ap.parse_args()
+    if args.normalize is None:
+        args.normalize = "none" if args.dataset == "shapenet" else "bbox"
 
     with open(args.config) as f:
         opts = EasyDict(yaml.safe_load(f))
@@ -169,27 +154,10 @@ def main():
     files = select_subset(args.subset_dir, args.limit, args.seed)
     print(f"{len(files)} shapes selected from {args.subset_dir}")
 
-    # ---- build the list of (name, category, loader) -------------------------
-    if args.dataset == "shapenet":
-        from lib.dataset import ShapeNetEval3
-        dataset = ShapeNetEval3(opts.eval_root, opts.npoints)
-        wanted = {stem(p): p for p in files}
-        index = {}
-        for i in tqdm(range(len(dataset)), desc="indexing ShapeNetEval3"):
-            _, model_id = dataset[i]
-            model_id = str(model_id)
-            key = model_id if model_id in wanted else osp.basename(model_id)
-            if key in wanted:
-                index[key] = i
-        missing = sorted(set(wanted) - set(index))
-        if missing:
-            print(f"[warning] {len(missing)} shapes of the subset are not in "
-                  f"{opts.eval_root}, e.g. {missing[:3]}")
-        jobs = [(k, osp.basename(osp.dirname(wanted[k])), index[k])
-                for k in sorted(index, key=lambda k: wanted[k])]
-    else:
-        rng = np.random.default_rng(args.seed)
-        jobs = [(stem(p), osp.basename(osp.dirname(p)), p) for p in files]
+    # ---- list of (name, category, path) --------------------------------------
+    from run_e3sym_symmetria import load_xz as load_xz_eval, preprocess
+    rng = np.random.default_rng(args.seed)
+    jobs = [(stem(p), osp.basename(osp.dirname(p)), p) for p in files]
 
     timer = None
     if args.timing_csv:
@@ -198,13 +166,9 @@ def main():
 
     for name, category, src in tqdm(jobs):
         # ---- load and pre-process (not timed) -------------------------------
-        if args.dataset == "shapenet":
-            pos, _ = dataset[src]
-            pos = torch.as_tensor(pos, dtype=torch.float32)
-            c, s = None, None
-        else:
-            pts, c, s = preprocess_symmetria(load_xz(src), opts.npoints, rng)
-            pos = torch.from_numpy(pts)
+        pts, c, s = preprocess(load_xz_eval(src), args.n_dense, opts.npoints, rng,
+                               args.normalize)
+        pos = torch.as_tensor(pts, dtype=torch.float32)
         pos = pos.unsqueeze(0).contiguous()          # (1, N, 3), batch_size 1
 
         # ---- detection (timed) ----------------------------------------------
@@ -221,7 +185,7 @@ def main():
 
         # ---- save (not timed) -------------------------------------------------
         planes = cluster_plane[cluster_batch == 0]
-        if c is not None and len(planes):
+        if len(planes):
             planes = planes_to_original(planes, c, s)
         save_planes(planes, osp.join(args.output_dir, category, f"{name}_res.txt"))
 

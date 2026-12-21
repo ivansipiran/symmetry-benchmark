@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LaTeX result tables (Tables 2 and 3) and the old-vs-new table of the response
+LaTeX result tables (Tables 2 and 4) and the old-vs-new table of the response
 letter (Table R1), generated from the JSON written by eval_unified.py.
 
   python make_tables.py final_shapenet.json  --dataset shapenet  > table_shapenet.tex

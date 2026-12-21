@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# E7 - Running time per object (Table 4). Times depend on the hardware; the paper used one
+# E7 - Running time per object (Table 6). Times depend on the hardware; the paper used one
 # worker per method on an idle machine (CPU methods) and an RTX 3060 12 GB (GPU methods).
 #
-#   bash experiments/e7_runtime.sh [N]        # N objects per dataset (default 50)
+#   bash experiments/e7_runtime.sh [N] [--methods=e3sym,...]   # N objects per dataset (default 100)
 #
 # Each method is timed with methods/runtime/runtime_timer.py (only the detection call is
-# timed; the first objects are warm-up). Output: results/e7/runtime_*.csv and a summary.
+# timed; the first 5 objects are warm-up, so the paper reports 95 of the 100 objects).
+# Output: results/e7/runtime_*.csv and a summary.
 source "$(dirname "$0")/common.sh" "$@"
 O=$OUT/e7; mkdir -p "$O"
-N=${1:-50}; [[ "$N" =~ ^[0-9]+$ ]] || N=50
+N=100; for a in "$@"; do [[ "$a" =~ ^[0-9]+$ ]] && N=$a; done
 need "$SHAPENET850" "$SYM_TEST"
 export PYTHONPATH="$REPO/methods/runtime:${PYTHONPATH:-}"
 
@@ -26,8 +27,10 @@ for ds in shapenet:$SHAPENET850 symmetria:$SYM_TEST; do
   # GPU methods: per-object timer inside the runner
   if [[ " $METHODS " == *" e3sym "* ]]; then
     activate "$ACT_E3SYM"
-    ( cd "$E3SYM_DIR" && python "$REPO/methods/runtime/run_e3sym_timing.py" --dataset $name --subset_dir "$root" \
-        --output_dir "$O/tmp_${name}_e3sym" --limit "$N" --timing_csv "$O/runtime_e3sym_$name.csv" )
+    ( cd "$E3SYM_DIR" && python "$REPO/methods/runtime/run_e3sym_timing.py" \
+        --config configs/test_fixed_noise.yaml $([ -f "$E3SYM_WEIGHTS" ] && echo --weights "$E3SYM_WEIGHTS") \
+        --dataset $name --subset_dir "$root" --output_dir "$O/tmp_${name}_e3sym" \
+        --limit "$N" --seed 0 --timing_csv "$O/runtime_e3sym_$name.csv" )
   fi
   if [[ " $METHODS " == *" zero_shot "* ]]; then
     activate "$ACT_ZS"

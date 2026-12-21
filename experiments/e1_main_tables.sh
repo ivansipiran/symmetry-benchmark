@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E1 - Tables 2 and 3, Table R1 of the response letter, and Figures 8 and 11 (curves).
+# E1 - Tables 2 and 4, Table R1 of the response letter, and Figures 8 and 11 (curves).
 #
 #   bash experiments/e1_main_tables.sh            # from the released predictions (minutes, CPU)
 #   bash experiments/e1_main_tables.sh --rerun    # run the six methods first (GPU for HD/E3Sym/ZS)

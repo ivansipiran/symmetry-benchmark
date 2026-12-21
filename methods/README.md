@@ -41,7 +41,7 @@ a cloud has a different number of points. The released predictions were produced
 seed; `run_heat_diffusion.py` fixes it (`--seed 0`) so that new runs are repeatable. Running
 Heat-Diffusion again on the Symmetria test split gives F-Score@standard/strict 0.74/0.63
 (threshold selected by cross-validation) against 0.75/0.64 for the predictions used in
-Table 3; both runs are released (`predictions/symmetria_test/heat_diffusion` and
+Table 4; both runs are released (`predictions/symmetria_test/heat_diffusion` and
 `heat_diffusion_rerun`).
 
 **Zero-shot.** The published outputs were produced by an earlier version of the processing
@@ -51,7 +51,7 @@ search with the 384-d features on the normalized cloud, anchors mapped back with
 `zs_planes_from_npz.py --features orig --frame normalized` runs only the plane search from
 the released features (`ZS_FROM_FEATURES=1 ZS_FEATURES_DIR=... bash methods/run_method.sh zero_shot ...`).
 
-## Running times (Table 4)
+## Running times (Table 6)
 
 `runtime/runtime_timer.py` times only the detection call of each object (first objects are
 warm-up); `runtime/run_e3sym_timing.py` and `runtime/run_zeroshot_timing.py` are the timed

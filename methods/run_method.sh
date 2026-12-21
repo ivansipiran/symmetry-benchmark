@@ -6,7 +6,7 @@
 #
 #   METHOD   moments | gisif | 3dsymm | heat_diffusion | e3sym | zero_shot
 #   PROFILE  shapenet   curated / removed ShapeNet objects (Table 2, Sec. 4.4)
-#            symmetria  Symmetria Sym-Easy-10K, canonical pose (Table 3)
+#            symmetria  Symmetria Sym-Easy-10K, canonical pose (Table 4)
 #            rotated    orientation experiment (Sec. 4.4): as symmetria, except that
 #                       E3Sym normalizes each cloud to the unit sphere (pose-independent)
 #   INPUT_DIR   <INPUT_DIR>/<class>/<name>.xz   (ShapeNet: <class> = todo)
